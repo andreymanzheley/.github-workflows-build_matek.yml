@@ -3,9 +3,6 @@ name: Build ArduRover MambaF405v2
 on:
   workflow_dispatch:
   push:
-    paths:
-      - 'libraries/AP_HAL_ChibiOS/hwdef/MambaF405v2/hwdef.dat'
-      - '.github/workflows/build_mamba.yml'
 
 jobs:
   build:
@@ -14,17 +11,26 @@ jobs:
       image: ardupilot/ardupilot-dev-chibios:latest
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          submodules: recursive
-
-      - name: Fix git safe directory and submodules
+      - name: Clone ArduPilot repository
         run: |
-          git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          git submodule update --init --recursive
+          git clone --depth 1 --branch Rover-4.5 https://github.com
+          cd ardupilot
+          git submodule update --init --recursive --depth 1
+
+      - name: Patch hwdef.dat for LittleFS and Lua
+        working-directory: ardupilot
+        run: |
+          cat << 'EOF' >> libraries/AP_HAL_ChibiOS/hwdef/MambaF405v2/hwdef.dat
+          undef DATAFLASH
+          DATAFLASH littlefs:w25qxx
+          define AP_SCRIPTING_ENABLED 1
+          define OSD_ENABLED 0
+          define AP_RANGEFINDER_ENABLED 0
+          define AP_OPTICALFLOW_ENABLED 0
+          EOF
 
       - name: Configure and build Rover
+        working-directory: ardupilot
         run: |
           python3 modules/waf/waf-light configure --board MambaF405v2
           python3 modules/waf/waf-light rover
@@ -34,5 +40,5 @@ jobs:
         with:
           name: ArduRover-MambaF405v2-LittleFS-Lua
           path: |
-            build/MambaF405v2/bin/ardurover.apj
-            build/MambaF405v2/bin/ardurover_with_bl.hex
+            ardupilot/build/MambaF405v2/bin/ardurover.apj
+            ardupilot/build/MambaF405v2/bin/ardurover_with_bl.hex
