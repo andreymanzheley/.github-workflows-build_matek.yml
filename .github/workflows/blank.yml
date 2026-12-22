@@ -21,9 +21,10 @@ jobs:
       - name: Patch hwdef.dat for LittleFS, Lua and No Logs
         working-directory: ardupilot
         run: |
-          sed -i '/DATAFLASH/d' libraries/AP_HAL_ChibiOS/hwdef/MambaF405v2/hwdef.dat
-          printf "\nDATAFLASH littlefs:w25qxx\ndefine AP_SCRIPTING_ENABLED 1\ndefine HAL_LOGGING_ENABLED 0\ndefine LOG_BACKEND_DEFAULT 0\ndefine OSD_ENABLED 0\ndefine AP_RANGEFINDER_ENABLED 0\ndefine AP_OPTICALFLOW_ENABLED 0\n" >> libraries/AP_HAL_ChibiOS/hwdef/MambaF405v2/hwdef.dat
-          tail -n 12 libraries/AP_HAL_ChibiOS/hwdef/MambaF405v2/hwdef.dat
+          HWDEF="libraries/AP_HAL_ChibiOS/hwdef/MambaF405v2/hwdef.dat"
+          sed -i '/DATAFLASH/d; /OSD_ENABLED/d; /AP_SCRIPTING_ENABLED/d; /HAL_LOGGING_ENABLED/d; /LOG_BACKEND_DEFAULT/d; /AP_RANGEFINDER_ENABLED/d; /AP_OPTICALFLOW_ENABLED/d' "$HWDEF"
+          printf "\nDATAFLASH littlefs:w25qxx\ndefine AP_SCRIPTING_ENABLED 1\ndefine HAL_LOGGING_ENABLED 0\ndefine LOG_BACKEND_DEFAULT 0\ndefine OSD_ENABLED 0\ndefine AP_RANGEFINDER_ENABLED 0\ndefine AP_OPTICALFLOW_ENABLED 0\n" >> "$HWDEF"
+          tail -n 12 "$HWDEF"
 
       - name: Configure and build Rover
         working-directory: ardupilot
