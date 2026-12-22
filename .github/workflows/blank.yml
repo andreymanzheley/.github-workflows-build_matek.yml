@@ -13,22 +13,17 @@ jobs:
     steps:
       - name: Clone ArduPilot repository
         run: |
-          REPO="https://github.com/ArduPilot/ardupilot.git"
+          REPO="https://github.com"
           git clone --depth 1 --branch Rover-4.5 "$REPO" ardupilot
           cd ardupilot
           git submodule update --init --recursive --depth 1
 
-      - name: Patch hwdef.dat for LittleFS and Lua
+      - name: Patch hwdef.dat for LittleFS, Lua and No Logs
         working-directory: ardupilot
         run: |
-          cat << 'EOF' >> libraries/AP_HAL_ChibiOS/hwdef/MambaF405v2/hwdef.dat
-          undef DATAFLASH
-          DATAFLASH littlefs:w25qxx
-          define AP_SCRIPTING_ENABLED 1
-          define OSD_ENABLED 1
-          define AP_RANGEFINDER_ENABLED 0
-          define AP_OPTICALFLOW_ENABLED 0
-          EOF
+          sed -i '/DATAFLASH/d' libraries/AP_HAL_ChibiOS/hwdef/MambaF405v2/hwdef.dat
+          printf "\nDATAFLASH littlefs:w25qxx\ndefine AP_SCRIPTING_ENABLED 1\ndefine HAL_LOGGING_ENABLED 0\ndefine LOG_BACKEND_DEFAULT 0\ndefine OSD_ENABLED 0\ndefine AP_RANGEFINDER_ENABLED 0\ndefine AP_OPTICALFLOW_ENABLED 0\n" >> libraries/AP_HAL_ChibiOS/hwdef/MambaF405v2/hwdef.dat
+          tail -n 12 libraries/AP_HAL_ChibiOS/hwdef/MambaF405v2/hwdef.dat
 
       - name: Configure and build Rover
         working-directory: ardupilot
@@ -39,7 +34,7 @@ jobs:
       - name: Upload firmware artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ArduRover-MambaF405v2-LittleFS-Lua
+          name: ArduRover-MambaF405v2-LittleFS-Lua-NoLogs
           path: |
             ardupilot/build/MambaF405v2/bin/ardurover.apj
             ardupilot/build/MambaF405v2/bin/ardurover_with_bl.hex
