@@ -13,7 +13,7 @@ jobs:
     steps:
       - name: Clone ArduPilot repository
         run: |
-          REPO="https://github.com/ArduPilot/ardupilot.git"
+          REPO="https://github.com/ArduPilot/ardupilor.git"
           git clone --depth 1 --branch master "$REPO" ardupilot
           cd ardupilot
           git submodule update --init --recursive --depth 1
@@ -22,8 +22,9 @@ jobs:
         working-directory: ardupilot
         run: |
           HWDEF="libraries/AP_HAL_ChibiOS/hwdef/MambaF405v2/hwdef.dat"
-          sed -i '/^DATAFLASH /d; /AP_SCRIPTING_ENABLED/d' "$HWDEF"
-          printf "\nDATAFLASH littlefs:w25qxx\ndefine AP_SCRIPTING_ENABLED 1\ndefine AP_RANGEFINDER_ENABLED 0\ndefine AP_OPTICALFLOW_ENABLED 0\ndefine HAL_MOUNT_ENABLED 0\ndefine HAL_PARACHUTE_ENABLED 0\ndefine HAL_SPRAYER_ENABLED 0\ndefine AP_GPS_BACKEND_DEFAULT_ENABLED 0\ndefine AP_GPS_UBLOX_ENABLED 1\n" >> "$HWDEF"
+          sed -i '/^DATAFLASH /d; /AP_SCRIPTING/d' "$HWDEF"
+          sed -i '/AP_SCRIPTING/d' libraries/AP_HAL_ChibiOS/hwdef/include/minimize_fpv_osd.inc
+          printf "\nDATAFLASH littlefs:w25qxx\ndefine AP_SCRIPTING_LUA_ENABLED 1\ndefine AP_RANGEFINDER_ENABLED 0\ndefine AP_OPTICALFLOW_ENABLED 0\ndefine HAL_MOUNT_ENABLED 0\ndefine HAL_PARACHUTE_ENABLED 0\ndefine HAL_SPRAYER_ENABLED 0\ndefine AP_GPS_BACKEND_DEFAULT_ENABLED 0\ndefine AP_GPS_UBLOX_ENABLED 1\n" >> "$HWDEF"
           grep -E "DATAFLASH|littlefs|SCRIPTING" "$HWDEF"
 
       - name: Configure and build Rover
