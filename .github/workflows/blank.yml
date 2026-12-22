@@ -13,7 +13,8 @@ jobs:
     steps:
       - name: Clone ArduPilot repository
         run: |
-          git clone --depth 1 --branch Rover-4.5 https://github.com
+          REPO="https://github.com"
+          git clone --depth 1 --branch Rover-4.5 "$REPO" ardupilot
           cd ardupilot
           git submodule update --init --recursive --depth 1
 
