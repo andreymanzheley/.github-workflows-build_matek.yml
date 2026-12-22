@@ -24,7 +24,7 @@ jobs:
           undef DATAFLASH
           DATAFLASH littlefs:w25qxx
           define AP_SCRIPTING_ENABLED 1
-          define OSD_ENABLED 0
+          define OSD_ENABLED 1
           define AP_RANGEFINDER_ENABLED 0
           define AP_OPTICALFLOW_ENABLED 0
           EOF
