@@ -19,10 +19,15 @@ jobs:
         with:
           submodules: recursive
 
+      - name: Fix git safe directory and submodules
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git submodule update --init --recursive
+
       - name: Configure and build Rover
         run: |
-          ./waf configure --board MambaF405v2
-          ./waf rover
+          python3 modules/waf/waf-light configure --board MambaF405v2
+          python3 modules/waf/waf-light rover
 
       - name: Upload firmware artifact
         uses: actions/upload-artifact@v4
