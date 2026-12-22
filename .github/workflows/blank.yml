@@ -18,14 +18,14 @@ jobs:
           cd ardupilot
           git submodule update --init --recursive --depth 1
 
-      - name: Patch hwdef.dat for LittleFS, Lua and OSD
+      - name: Patch hwdef.dat and AP_Logger_config.h for LittleFS, Lua and OSD
         working-directory: ardupilot
         run: |
           HWDEF="libraries/AP_HAL_ChibiOS/hwdef/MambaF405v2/hwdef.dat"
           sed -i '/^DATAFLASH /d; /AP_SCRIPTING/d' "$HWDEF"
           sed -i '/AP_SCRIPTING/d' libraries/AP_HAL_ChibiOS/hwdef/include/minimize_fpv_osd.inc
-          printf "\nDATAFLASH littlefs:w25qxx\ndefine HAL_LOGGING_DATAFLASH_ENABLED 0\ndefine AP_SCRIPTING_LUA_ENABLED 1\n" >> "$HWDEF"
-          grep -E "DATAFLASH|littlefs|SCRIPTING|LOGGING" "$HWDEF"
+          printf "\nDATAFLASH littlefs:w25qxx\ndefine AP_SCRIPTING_LUA_ENABLED 1\n" >> "$HWDEF"
+          sed -i 's/#error LittleFS requires block logging to be disabled/#undef HAL_LOGGING_DATAFLASH_ENABLED\n#define HAL_LOGGING_DATAFLASH_ENABLED 0/' libraries/AP_Logger/AP_Logger_config.h
 
       - name: Configure and build Rover
         working-directory: ardupilot
