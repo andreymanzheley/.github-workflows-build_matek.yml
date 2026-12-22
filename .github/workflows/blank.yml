@@ -7,8 +7,6 @@ on:
 jobs:
   build:
     runs-on: ubuntu-22.04
-    container:
-      image: ardupilot/ardupilot-dev-chibios:latest
 
     steps:
       - name: Clone ArduPilot repository
@@ -17,6 +15,11 @@ jobs:
           git clone --depth 1 --branch master "$REPO" ardupilot
           cd ardupilot
           git submodule update --init --recursive --depth 1
+
+      - name: Install ArduPilot build environment
+        working-directory: ardupilot
+        run: |
+          USER=runner ./Tools/environment_install/install-prereqs-ubuntu.sh -y
 
       - name: Patch hwdef.dat for LittleFS, Lua and OSD
         working-directory: ardupilot
@@ -30,6 +33,8 @@ jobs:
       - name: Configure and build Rover
         working-directory: ardupilot
         run: |
+          export PATH="/opt/gcc-arm-none-eabi/bin:$HOME/.local/bin:$PATH"
+          . ~/.profile || true
           python3 modules/waf/waf-light configure --board MambaF405v2
           python3 modules/waf/waf-light rover
 
