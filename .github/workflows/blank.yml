@@ -24,14 +24,14 @@ jobs:
           HWDEF="libraries/AP_HAL_ChibiOS/hwdef/MambaF405v2/hwdef.dat"
           sed -i '/^DATAFLASH /d; /AP_SCRIPTING/d' "$HWDEF"
           sed -i '/AP_SCRIPTING/d' libraries/AP_HAL_ChibiOS/hwdef/include/minimize_fpv_osd.inc
-          printf "\nDATAFLASH littlefs:w25qxx\ndefine HAL_LOGGING_ENABLED 1\ndefine AP_SCRIPTING_LUA_ENABLED 1\n" >> "$HWDEF"
+          printf "\nDATAFLASH littlefs:w25qxx\ndefine HAL_LOGGING_DATAFLASH_ENABLED 0\ndefine AP_SCRIPTING_LUA_ENABLED 1\n" >> "$HWDEF"
           grep -E "DATAFLASH|littlefs|SCRIPTING|LOGGING" "$HWDEF"
 
       - name: Configure and build Rover
         working-directory: ardupilot
         run: |
           python3 modules/waf/waf-light configure --board MambaF405v2
-          python3 modules/waf/waf-light rover -j1
+          python3 modules/waf/waf-light rover
 
       - name: Upload firmware artifact
         uses: actions/upload-artifact@v4
