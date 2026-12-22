@@ -18,13 +18,13 @@ jobs:
           cd ardupilot
           git submodule update --init --recursive --depth 1
 
-      - name: Patch hwdef.dat for LittleFS, Lua and No Logs
+      - name: Patch hwdef.dat for LittleFS, Lua, OSD and No Logs
         working-directory: ardupilot
         run: |
           HWDEF="libraries/AP_HAL_ChibiOS/hwdef/MambaF405v2/hwdef.dat"
-          sed -i '/DATAFLASH/d; /OSD_ENABLED/d; /AP_SCRIPTING_ENABLED/d; /HAL_LOGGING_ENABLED/d; /LOG_BACKEND_DEFAULT/d; /AP_RANGEFINDER_ENABLED/d; /AP_OPTICALFLOW_ENABLED/d' "$HWDEF"
-          printf "\nDATAFLASH littlefs:w25qxx\ndefine AP_SCRIPTING_ENABLED 1\ndefine HAL_LOGGING_ENABLED 0\ndefine LOG_BACKEND_DEFAULT 0\ndefine OSD_ENABLED 0\ndefine AP_RANGEFINDER_ENABLED 0\ndefine AP_OPTICALFLOW_ENABLED 0\n" >> "$HWDEF"
-          tail -n 12 "$HWDEF"
+          sed -i '/DATAFLASH/d; /AP_SCRIPTING_ENABLED/d; /HAL_LOGGING_ENABLED/d; /LOG_BACKEND_DEFAULT/d' "$HWDEF"
+          printf "\nDATAFLASH littlefs:w25qxx\ndefine AP_SCRIPTING_ENABLED 1\ndefine HAL_LOGGING_ENABLED 0\ndefine LOG_BACKEND_DEFAULT 0\ndefine AP_RANGEFINDER_ENABLED 0\ndefine AP_OPTICALFLOW_ENABLED 0\ndefine HAL_MOUNT_ENABLED 0\ndefine HAL_PARACHUTE_ENABLED 0\ndefine HAL_SPRAYER_ENABLED 0\ndefine AP_GPS_BACKEND_DEFAULT_ENABLED 0\ndefine AP_GPS_UBLOX_ENABLED 1\n" >> "$HWDEF"
+          tail -n 15 "$HWDEF"
 
       - name: Configure and build Rover
         working-directory: ardupilot
@@ -35,7 +35,7 @@ jobs:
       - name: Upload firmware artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ArduRover-MambaF405v2-LittleFS-Lua-NoLogs
+          name: ArduRover-MambaF405v2-LittleFS-Lua-OSD-NoLogs
           path: |
             ardupilot/build/MambaF405v2/bin/ardurover.apj
             ardupilot/build/MambaF405v2/bin/ardurover_with_bl.hex
